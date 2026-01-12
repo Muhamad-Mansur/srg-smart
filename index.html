@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalkulator Restrukturisasi Pembiayaan SME - Murabahah</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0b6f72" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="SRG SMART" />
+</script>
+
+</head>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(console.error);
+    });
+  }
+</script>
+
+<body>
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <img class="logo-animate" src="srg-logo.png" alt="Logo SRG" />
+      <div class="brand-text">
+        <div class="brand-title">SRG – SME &amp; MICRO RISK GROUP</div>
+        <div class="brand-subtitle">ENABLER • MITIGATIVE • AGILE • SECURE</div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="hero-title">KALKULATOR RESTRUKTURISASI PEMBIAYAAN SME</div>
+      <div class="hero-sub">
+        Akad Murabahah (Reguler &amp; Irreguler) — Terdampak Bencana
+      </div>
+      <div class="hero-sub2">SRG SMART (Syariah Monitoring &amp; Restructuring Tools)</div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="meta-line">Version : <span id="versionText">v1.0</span></div>
+      <div class="meta-line">Last Update : <span id="lastUpdateText">11/01/2026</span></div>
+      <div class="meta-line">Developed by Muhammad Mansur (AFRM Meulaboh)</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Parameter Utama -->
+    <section class="card">
+      <div class="card-title">
+        <span class="title-bar"></span>
+        <h2>Parameter Utama</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Akad</label>
+          <select id="akad">
+            <option value="murabahah" selected>Murabahah</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Mode Jadwal</label>
+          <select id="modeJadwal">
+            <option value="reguler" selected>Reguler</option>
+            <option value="irreguler">Irreguler</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Status Dampak</label>
+          <select id="statusDampak">
+            <option value="langsung" selected>Terdampak Langsung</option>
+            <option value="tidak-langsung">Terdampak Tidak Langsung</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Kategori Dampak</label>
+          <select id="kategori">
+            <option value="ringan" selected>Ringan</option>
+            <option value="sedang">Sedang</option>
+            <option value="berat">Berat</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="info-box" id="infoMPO">
+        Sesuai MPO (SME): info grace akan tampil di sini.
+      </div>
+    </section>
+
+    <!-- Input Umum -->
+    <section class="card">
+      <div class="card-title">
+        <span class="title-bar"></span>
+        <h2>Input Umum</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Nama Nasabah <span class="req">*</span></label>
+          <input id="namaNasabah" type="text" placeholder="contoh: DEWI" />
+        </div>
+
+        <div class="form-group">
+          <label>No Loan / CIF</label>
+          <input id="noLoan" type="text" placeholder="opsional" />
+        </div>
+
+        <div class="form-group">
+          <label>Cabang / Unit <span class="req">*</span></label>
+          <input id="cabang" type="text" placeholder="contoh: KC MEULABOH" />
+        </div>
+
+        <div class="form-group">
+          <label>Tanggal Restruktur <span class="req">*</span></label>
+          <input id="tglRestruktur" type="date" />
+          <div class="hint">Jika tidak ada date picker, isi format dd/mm/yyyy.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Plafond Awal <span class="req">*</span></label>
+          <input id="plafond" type="text" inputmode="numeric" placeholder="contoh: 1.000.000.000" />
+        </div>
+
+        <div class="form-group">
+          <label>OS Pokok <span class="req">*</span></label>
+          <input id="osPokok" type="text" inputmode="numeric" placeholder="contoh: 800.000.000" />
+        </div>
+
+        <div class="form-group">
+          <label>Sisa Tenor (bulan) <span class="req">*</span></label>
+          <input id="sisaTenor" type="text" inputmode="numeric" placeholder="contoh: 60" />
+        </div>
+
+        <div class="form-group">
+          <label>Tambahan Tenor (bulan) <span class="req">*</span></label>
+          <input id="addTenor" type="text" inputmode="numeric" placeholder="contoh: 3" />
+          <div class="hint">Tambahan tenor = perpanjangan setelah restruktur (beda dengan lama grace).</div>
+        </div>
+      </div>
+
+      <div class="note">
+        Kolom bertanda <b>*</b> wajib diisi dan akan berwarna <b>emas</b>.
+      </div>
+    </section>
+
+    <!-- Margin & Grace -->
+    <section class="card">
+      <div class="card-title">
+        <span class="title-bar"></span>
+        <h2>Margin &amp; Grace Period (Terkunci MPO)</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Margin Rate (% p.a) <span class="req">*</span></label>
+          <input id="mrbRate" type="text" inputmode="decimal" placeholder="contoh: 12 atau 12,5" />
+        </div>
+
+        <div class="form-group">
+          <label>Metode Margin (Standar BSI)</label>
+          <select id="mrbMethod" disabled>
+            <option value="anuitas" selected>Anuitas</option>
+          </select>
+          <div class="hint">Catatan: metode anuitas tidak perlu ditampilkan di cetakan (standar BSI).</div>
+        </div>
+
+        <div class="form-group">
+          <label>Grace Period</label>
+          <select id="hasGrace">
+            <option value="no" selected>Tidak</option>
+            <option value="yes">Ya</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Lama Grace (bulan)</label>
+          <select id="graceMonths"></select>
+          <div class="hint" id="graceHint">Maksimal grace mengikuti MPO.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Jenis Grace</label>
+          <select id="graceType">
+            <option value="bayar-margin" selected>Bayar margin saja</option>
+            <option value="tunda-semua">Tunda pokok &amp; margin</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Kemampuan Bayar (selama grace) <span class="req">*</span></label>
+          <input id="kemampuanBayar" type="text" inputmode="numeric" placeholder="contoh: 50.000.000" />
+          <div class="hint">Wajib diisi jika grace &gt; 0. Angsuran selama grace harus ≤ kemampuan bayar.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Input Irreguler -->
+    <section class="card" id="cardIrreguler" style="display:none;">
+      <div class="card-title">
+        <span class="title-bar"></span>
+        <h2>Input Irreguler (Total Angs per Bulan)</h2>
+      </div>
+
+      <div class="irreg-help">
+        Isi <b>Total Angs</b> per bulan untuk periode <b>setelah grace</b> (jumlah baris otomatis = tenor bayar).
+        <br/>Format: ketik angka saja, boleh pakai titik pemisah ribuan. Contoh: <b>11.630.879</b>
+      </div>
+
+      <div class="irreg-wrap">
+        <table class="irreg-table">
+          <thead>
+            <tr>
+              <th>Bulan ke</th>
+              <th>Total Angs (Rp)</th>
+            </tr>
+          </thead>
+          <tbody id="irregBody"></tbody>
+        </table>
+      </div>
+
+      <div class="hint">Jika Total Angs &lt; margin periode tsb, sistem akan mengunci minimum = margin (pokok = 0) dan memberi peringatan.</div>
+    </section>
+
+    <!-- Output -->
+    <section class="card">
+      <div class="card-title">
+        <span class="title-bar"></span>
+        <h2>Output</h2>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnGenerate">Generate</button>
+        <button class="btn btn-print" id="btnPrint">Print</button>
+        <button class="btn btn-excel" id="btnExportExcel">Export Excel</button>
+      </div>
+
+      <div id="emptyState" class="empty-state">Klik <b>Generate</b> untuk membuat jadwal.</div>
+
+      <div id="outputWrap" class="output-wrap" style="display:none;">
+        <h3 class="out-title">Jadwal Angsuran Restrukturisasi Nasabah (Murabahah)</h3>
+
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="sum-row"><span>Nama</span><b id="oNama">-</b></div>
+            <div class="sum-row"><span>No Loan</span><b id="oLoan">-</b></div>
+            <div class="sum-row"><span>OS Pokok</span><b id="oOsPokok">-</b></div>
+            <div class="sum-row"><span>OS Margin</span><b id="oOsMargin">-</b></div>
+          </div>
+
+          <div class="summary-card">
+            <div class="sum-row"><span>Produk</span><b id="oProduk">BSI SME</b></div>
+            <div class="sum-row"><span>Tgl Angs Awal</span><b id="oTglAwal">-</b></div>
+            <div class="sum-row"><span>Denda</span><b id="oDenda">-</b></div>
+            <div class="sum-row"><span>Total OS Pemby</span><b id="oTotalOs">-</b></div>
+            <div class="sum-irr">
+              <span>IRR Akhir</span><b id="oIrr">-</b>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <div class="sum-row"><span>Kategori</span><b id="oKategori">-</b></div>
+            <div class="sum-row"><span>Kemampuan bayar</span><b id="oKemampuan">-</b></div>
+            <div class="sum-row"><span>Grace Periode</span><b id="oGrace">-</b></div>
+            <div class="sum-row"><span>Tambahan Tenor</span><b id="oAddTenor">-</b></div>
+            <div class="sum-row"><span>Minimum Margin</span><b id="oMinMargin">-</b></div>
+            <div class="sum-row"><span>Sisa Tenor</span><b id="oSisaTenor">-</b></div>
+            <div class="sum-row"><span>Minimal Bayar</span><b id="oMinBayar">-</b></div>
+
+            <div id="graceStatusBox" class="grace-status warn" style="display:none;">
+              <div class="gs-title">Status Grace (Kemampuan Bayar)</div>
+              <div class="gs-big" id="gsBig">-</div>
+              <div class="gs-desc" id="gsDesc">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="graceBanner" class="banner ok" style="display:none;"></div>
+        <div id="warnBanner" class="banner warn" style="display:none;"></div>
+
+        <div class="table-wrap" id="tableWrap">
+          <table id="resultTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      SRG – SME &amp; MICRO RISK GROUP • Developed by Muhammad Mansur (AFRM Meulaboh)
+    </footer>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
